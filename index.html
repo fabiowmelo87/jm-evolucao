@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JM em Evolução</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:#0d0d1f;color:#e0e0ff;min-height:100vh}
+:root{--card2:#1e1e35;--border:#2a2a4a}
+.header{background:linear-gradient(135deg,#1a0a3e,#0f172a);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--border)}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-left h1{font-size:16px;font-weight:700;background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-left p{font-size:10px;color:#888;margin-top:2px}
+.tabs{display:flex;background:#0d0d1f;border-bottom:1px solid var(--border);padding:0 14px;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:11px 16px;cursor:pointer;font-size:13px;font-weight:600;color:#666;border-bottom:2px solid transparent;transition:.2s;white-space:nowrap}
+.tab.active{color:#a78bfa;border-bottom-color:#a78bfa}
+.tab:hover:not(.active){color:#aaa}
+.content{padding:16px;max-width:720px;margin:0 auto}
+.section{display:none}.section.active{display:block}
+.form-card{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.5px}
+select,textarea,input[type=text],input[type=password]{background:#0d0d1f;border:1px solid var(--border);color:#e0e0ff;border-radius:8px;padding:9px 12px;font-size:16px;outline:none;transition:.2s;font-family:inherit;width:100%}
+select:focus,textarea:focus,input:focus{border-color:#7c3aed}
+textarea{resize:vertical;min-height:75px;font-size:14px}
+.btn{padding:12px 20px;border-radius:10px;border:none;font-size:14px;font-weight:700;cursor:pointer;transition:.2s;width:100%}
+.btn-primary{background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff}
+.btn-primary:hover{background:linear-gradient(135deg,#9333ea,#7c3aed)}
+.btn-danger{background:#2a0a0a;color:#ef4444;border:1px solid #ef4444}
+.btn-secondary{background:var(--card2);color:#aaa;border:1px solid var(--border)}
+.btn-secondary:hover{border-color:#4a4a8a;color:#fff}
+.btn-sm{padding:8px 12px;font-size:12px;width:auto}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center}
+.stat-val{font-size:22px;font-weight:700;color:#a78bfa}
+.stat-lbl{font-size:10px;color:#666;margin-top:3px}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin-bottom:10px}
+.podium-item{display:flex;flex-direction:column;align-items:center;gap:4px}
+.podium-base{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;border-radius:8px 8px 0 0;width:80px}
+.p1 .podium-base{background:linear-gradient(180deg,#f59e0b,#d97706);height:66px;color:#1a1a00}
+.p2 .podium-base{background:linear-gradient(180deg,#94a3b8,#64748b);height:46px;color:#fff}
+.p3 .podium-base{background:linear-gradient(180deg,#b45309,#92400e);height:32px;color:#fff}
+.podium-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:2px solid}
+.p1 .podium-avatar{border-color:#f59e0b;background:#2a1a00}
+.p2 .podium-avatar{border-color:#94a3b8;background:#1a2030}
+.p3 .podium-avatar{border-color:#b45309;background:#1a0f00}
+.podium-name{font-size:10px;font-weight:600;text-align:center;max-width:80px;word-break:break-word}
+.podium-pts{font-size:10px;color:#a78bfa;font-weight:700}
+.podium-sub{font-size:9px;color:#555}
+.section-divider{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.section-divider span.line{flex:1;height:1px;background:var(--border)}
+.rank-list{display:flex;flex-direction:column;gap:8px}
+.rank-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:.2s}
+.rank-card:hover{border-color:#4a4a8a;background:#22223a}
+.rank-num{font-size:15px;font-weight:700;min-width:22px;color:#555}
+.rank-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.rank-info{flex:1;min-width:0}
+.rank-name{font-weight:600;font-size:13px}
+.rank-pts-val{font-size:16px;font-weight:700;color:#a78bfa}
+.rank-pts-lbl{font-size:9px;color:#666}
+.progress-bar{height:4px;background:#2a2a4a;border-radius:2px;margin-top:5px;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px}
+.detail-panel{display:none;margin-top:6px;padding:10px;background:#0d0d1f;border-radius:8px;border:1px solid var(--border)}
+.detail-panel.open{display:block}
+.hist-item{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #1a1a30;font-size:12px}
+.hist-item:last-child{border:none}
+.hist-badge{padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.hist-desc{color:#aaa;margin-top:2px}
+.hist-date{color:#555;font-size:10px;margin-top:2px}
+.hist-pts{font-weight:700;margin-left:auto;white-space:nowrap;flex-shrink:0}
+.hist-thumb{width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:pointer;flex-shrink:0}
+.b-raizes{background:#0f2a0f;color:#4ade80;border:1px solid #4ade8033}
+.b-tronco{background:#2a1a00;color:#f59e0b;border:1px solid #f59e0b33}
+.b-galhos{background:#0a2a2a;color:#2dd4bf;border:1px solid #2dd4bf33}
+.b-frutos{background:#2a0a0a;color:#fb923c;border:1px solid #fb923c33}
+.level-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.lv1{background:#2a1a00;color:#b45309}.lv2{background:#1a2030;color:#94a3b8}
+.lv3{background:#2a2000;color:#f59e0b}.lv4{background:#1a0a3e;color:#a78bfa}
+.tag-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.pts-pos{color:#22c55e}.pts-neg{color:#ef4444}
+.upload-area{border:2px dashed var(--border);border-radius:10px;padding:16px;text-align:center;cursor:pointer;transition:.2s;position:relative;background:#0d0d1f}
+.upload-area:hover,.upload-area.drag{border-color:#7c3aed;background:#1a0a3e}
+.upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.preview-wrap{position:relative;display:inline-block}
+.preview-img{max-width:100%;max-height:150px;border-radius:8px;border:1px solid var(--border);display:block}
+.preview-rm{position:absolute;top:-8px;right:-8px;width:22px;height:22px;background:#ef4444;border-radius:50%;border:none;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700}
+.lightbox{display:none;position:fixed;inset:0;background:#000b;z-index:1000;align-items:center;justify-content:center}
+.lightbox.open{display:flex}
+.lightbox img{max-width:92vw;max-height:88vh;border-radius:12px}
+.lightbox-close{position:fixed;top:14px;right:18px;font-size:26px;color:#fff;cursor:pointer;font-weight:700}
+.collab-grid{display:flex;flex-direction:column;gap:8px}
+.collab-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.collab-info{flex:1;min-width:0}
+.pwd-row{display:flex;gap:6px;margin-top:6px}
+.pwd-row input{flex:1;font-size:13px;padding:6px 10px}
+.lock-screen{max-width:360px;margin:0 auto}
+.user-banner{background:#0d1f0d;border:1px solid #22c55e33;border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.user-banner-info{flex:1}
+.error-msg{color:#ef4444;font-size:12px;margin-top:3px;display:none}
+.empty{text-align:center;padding:36px;color:#555;font-size:14px}
+.pts-preview{display:none;margin-top:6px;font-size:13px;font-weight:700;padding:8px 12px;border-radius:8px;background:#0d0d1f;border:1px solid var(--border)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1a3a1a;border:1px solid #4ade80;color:#4ade80;padding:10px 22px;border-radius:30px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+@media(max-width:600px){
+  .header{padding:10px 12px}
+  .header-left h1{font-size:14px}
+  .content{padding:12px}
+  .stat-card{padding:10px 4px}.stat-val{font-size:18px}.stat-lbl{font-size:9px}
+  .podium-base{width:68px}.p1 .podium-base{height:58px}.p2 .podium-base{height:40px}.p3 .podium-base{height:28px}
+  .podium-avatar{width:34px;height:34px}
+  .podium-name{font-size:9px;max-width:68px}
+  .rank-card{padding:10px;gap:8px}
+  .form-card{padding:14px 12px}
+  .lock-screen{max-width:100%}
+  .collab-card{flex-wrap:wrap}
+  .pwd-row{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div style="font-size:26px">🌳</div>
+    <div><h1>JM em Evolução</h1><p>Trilha de Gamificação</p></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('placar')">🏅 Placar</div>
+  <div class="tab" onclick="showTab('enviar')">📤 Evidências</div>
+  <div class="tab" onclick="showTab('admin')">🔒 Admin</div>
+</div>
+
+<div class="content">
+
+  <!-- PLACAR -->
+  <div id="tab-placar" class="section active">
+    <div class="stats-row" id="statsRow"></div>
+    <div id="podiumEl"></div>
+    <div class="rank-list" id="rankList"></div>
+    <div class="empty" id="emptyPlacar" style="display:none">Nenhum colaborador cadastrado ainda.</div>
+  </div>
+
+  <!-- EVIDÊNCIAS -->
+  <div id="tab-enviar" class="section">
+    <div id="collabLogin" class="form-card lock-screen">
+      <div style="text-align:center;font-size:36px">👤</div>
+      <div style="text-align:center;font-weight:700;font-size:16px">Acesso do Colaborador</div>
+      <div style="text-align:center;font-size:12px;color:#888;margin-top:3px">Entre com suas credenciais para enviar evidências</div>
+      <div class="form-group">
+        <label class="lbl">Seu nome</label>
+        <select id="loginSelect"><option value="">Selecione...</option></select>
+      </div>
+      <div class="form-group">
+        <label class="lbl">Senha</label>
+        <input type="password" id="loginPwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')collabLogin()">
+        <div class="error-msg" id="loginError">Senha incorreta.</div>
+      </div>
+      <button class="btn btn-primary" onclick="collabLogin()">Entrar</button>
+    </div>
+
+    <div id="collabPanel" style="display:none">
+      <div class="user-banner" id="userBanner"></div>
+      <div class="form-card">
+        <div class="form-group">
+          <label class="lbl">Critério</label>
+          <select id="critSelect" onchange="onCritChange(this)">
+            <option value="">Selecione o critério...</option>
+          </select>
+          <div class="pts-preview" id="ptsPreview"></div>
+        </div>
+        <div class="form-group">
+          <label class="lbl">Descreva a evidência</label>
+          <textarea id="evidDesc" placeholder="Descreva como você atingiu este critério..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="lbl">Foto <span style="color:#555;font-weight:400;text-transform:none">(opcional)</span></label>
+          <div id="uploadArea" class="upload-area"
+            ondragover="event.preventDefault();this.classList.add('drag')"
+            ondragleave="this.classList.remove('drag')"
+            ondrop="handleDrop(event)">
+            <input type="file" accept="image/*" id="photoInput" onchange="handleFile(this.files[0])">
+            <div id="uploadPrompt">
+              <div style="font-size:24px;margin-bottom:4px">📷</div>
+              <div style="font-size:13px;color:#888">Clique ou arraste uma foto</div>
+            </div>
+            <div id="uploadPreview" style="display:none">
+              <div class="preview-wrap">
+                <img id="previewImg" class="preview-img" src="" alt="">
+                <button class="preview-rm" onclick="removePhoto(event)">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="submitEvidence()">✅ Enviar e Pontuar</button>
+        <button class="btn btn-secondary" onclick="collabLogout()" style="margin-top:-6px">Sair da conta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="tab-admin" class="section">
+    <div id="adminLogin" class="form-card lock-screen">
+      <div style="text-align:center;font-size:36px">🔐</div>
+      <div style="text-align:center;font-weight:700;font-size:16px">Área do Administrador</div>
+      <div class="form-group">
+        <label class="lbl">Senha</label>
+        <input type="password" id="adminPwdInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()">
+        <div class="error-msg" id="adminError">Senha incorreta.</div>
+      </div>
+      <button class="btn btn-primary" onclick="doAdminLogin()">Entrar</button>
+    </div>
+
+    <div id="adminPanel" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div style="font-size:13px;color:#4ade80;font-weight:600">✅ Modo Administrador</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary btn-sm" onclick="toggleChangePwd()">🔑 Alterar senha</button>
+          <button class="btn btn-secondary btn-sm" onclick="doAdminLogout()">Sair 🔓</button>
+        </div>
+      </div>
+      <div id="changePwdBox" style="display:none;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px">
+        <div class="lbl" style="margin-bottom:8px">Nova senha do admin</div>
+        <div style="display:flex;gap:8px">
+          <input type="password" id="newAdminPwd" placeholder="Nova senha...">
+          <button class="btn btn-primary btn-sm" onclick="changeAdminPwd()">Salvar</button>
+        </div>
+      </div>
+      <div class="form-card" style="margin-bottom:12px">
+        <div style="font-weight:700;font-size:14px">🏷️ Equipes / Tags</div>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="newTagInput" placeholder="Nome da equipe..." onkeydown="if(event.key==='Enter')addTag()">
+          <button class="btn btn-primary btn-sm" onclick="addTag()">＋ Criar</button>
+        </div>
+        <div id="tagList" style="display:flex;flex-wrap:wrap;gap:8px;min-height:24px"></div>
+      </div>
+      <div class="form-card" style="margin-bottom:12px">
+        <div style="font-weight:700;font-size:14px">➕ Novo Colaborador</div>
+        <div class="form-group"><label class="lbl">Nome</label><input type="text" id="newName" placeholder="Nome completo..."></div>
+        <div class="form-group"><label class="lbl">Equipe / Tag</label><select id="newCollabTag"><option value="">Sem equipe</option></select></div>
+        <div class="form-group"><label class="lbl">Senha inicial</label><input type="text" id="newPwd" placeholder="Ex: 1234"></div>
+        <button class="btn btn-primary" onclick="addCollab()">Adicionar Colaborador</button>
+      </div>
+      <div class="collab-grid" id="collabGrid"></div>
+      <div class="empty" id="emptyCollab" style="display:none">Nenhum colaborador ainda.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">✕</span>
+  <img id="lightboxImg" src="" alt="">
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+var appData = {collaborators:[], submissions:[], adminPwd:'admin123', tags:[]};
+var selCritKey = null, selCritPts = 0, loggedCollabId = null, adminUnlocked = false, photoData = null;
+
+// ── CONSTANTS ──────────────────────────────────────────
+var COLORS = ['#7c3aed','#0891b2','#059669','#d97706','#db2777','#dc2626','#2563eb','#0d9488'];
+var TAG_COLORS = ['#7c3aed','#0891b2','#059669','#d97706','#db2777','#dc2626','#0d9488','#64748b'];
+
+var PILLARS = [
+  {key:'raizes', icon:'🌱', name:'Raízes — Cultura', cls:'b-raizes',
+   items:[{key:'raizes_1',label:'Participação em ações de bem-estar',pts:3},{key:'raizes_2',label:'Melhor clima do mês',pts:10},{key:'raizes_3',label:'Participação nos Encontros Cultura Viva',pts:5}]},
+  {key:'tronco', icon:'🪵', name:'Tronco — Excelência', cls:'b-tronco',
+   items:[{key:'tronco_1',label:'Zero não conformidade',pts:10},{key:'tronco_2',label:'Redução de não conformidades',pts:5},{key:'tronco_3',label:'Absenteísmo dentro da meta',pts:5}]},
+  {key:'galhos', icon:'🌿', name:'Galhos — Desenvolvimento', cls:'b-galhos',
+   items:[{key:'galhos_1',label:'Treinamento concluído',pts:3},{key:'galhos_2',label:'Compartilhamento de conhecimento',pts:5},{key:'galhos_3',label:'Multiplicador interno',pts:10}]},
+  {key:'frutos', icon:'🍎', name:'Frutos — Resultados', cls:'b-frutos',
+   items:[{key:'frutos_1',label:'Entregas Antecipadas',pts:5},{key:'frutos_2',label:'Feedback positivo de cliente',pts:3},{key:'frutos_3',label:'Entregas Atrasadas',pts:-5}]},
+];
+
+var LEVELS = [
+  {min:0,   max:100, name:'Semente',    icon:'🌱', cls:'lv1'},
+  {min:101, max:250, name:'Broto',      icon:'🌿', cls:'lv2'},
+  {min:251, max:450, name:'Árvore',     icon:'🌳', cls:'lv3'},
+  {min:451, max:Infinity, name:'Guardião', icon:'🏆', cls:'lv4'},
+];
+
+// ── HELPERS ────────────────────────────────────────────
+function getLevel(p){return LEVELS.find(function(l){return p>=l.min&&p<=l.max;})||LEVELS[0];}
+function nextLvPts(p){var i=LEVELS.findIndex(function(l){return p>=l.min&&p<=l.max;});return i<LEVELS.length-1?LEVELS[i+1].min:null;}
+function initials(n){return n.split(' ').map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();}
+function clrOf(id){return COLORS[appData.collaborators.findIndex(function(c){return c.id===id;})%COLORS.length];}
+function tagColor(id){var i=appData.tags.findIndex(function(t){return t.id===id;});return TAG_COLORS[i%TAG_COLORS.length]||'#64748b';}
+function ptsOf(id){return appData.submissions.filter(function(s){return s.collabId===id;}).reduce(function(a,s){return a+s.pts;},0);}
+function sorted(){return appData.collaborators.slice().sort(function(a,b){return ptsOf(b.id)-ptsOf(a.id);});}
+function fmtDate(iso){return new Date(iso).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function getCrit(key){for(var pi=0;pi<PILLARS.length;pi++){var p=PILLARS[pi];for(var ii=0;ii<p.items.length;ii++){if(p.items[ii].key===key)return{item:p.items[ii],pillar:p};}}return null;}
+
+// ── STORAGE ────────────────────────────────────────────
+function saveData(){
+  try{
+    var main={collaborators:appData.collaborators,adminPwd:appData.adminPwd,tags:appData.tags};
+    window.storage.set('gamif_main_v5',JSON.stringify(main));
+    var ids=appData.submissions.map(function(s){return s.id+'';});
+    window.storage.set('gamif_subids_v5',JSON.stringify(ids));
+    appData.submissions.forEach(function(s){window.storage.set('gamif_sub_'+s.id,JSON.stringify(s));});
+  }catch(e){}
+}
+
+function loadData(cb){
+  var loaded={main:false,subs:false};
+  function tryFinish(){if(loaded.main&&loaded.subs)cb();}
+  window.storage.get('gamif_main_v5').then(function(r){
+    if(r&&r.value){var d=JSON.parse(r.value);appData.collaborators=d.collaborators||[];appData.adminPwd=d.adminPwd||'admin123';appData.tags=d.tags||[];}
+    loaded.main=true;tryFinish();
+  }).catch(function(){loaded.main=true;tryFinish();});
+  window.storage.get('gamif_subids_v5').then(function(r){
+    if(r&&r.value){
+      var ids=JSON.parse(r.value);
+      var count=ids.length;if(count===0){loaded.subs=true;tryFinish();return;}
+      var done=0;
+      ids.forEach(function(id){
+        window.storage.get('gamif_sub_'+id).then(function(sr){
+          if(sr&&sr.value)appData.submissions.push(JSON.parse(sr.value));
+          done++;if(done>=count){loaded.subs=true;tryFinish();}
+        }).catch(function(){done++;if(done>=count){loaded.subs=true;tryFinish();}});
+      });
+    }else{loaded.subs=true;tryFinish();}
+  }).catch(function(){loaded.subs=true;tryFinish();});
+}
+
+// ── IMAGE ──────────────────────────────────────────────
+function compressImage(file,cb){
+  var r=new FileReader();
+  r.onload=function(e){
+    var img=new Image();
+    img.onload=function(){
+      var MAX=700,w=img.width,h=img.height;
+      if(w>MAX||h>MAX){if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;}}
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',.65));
+    };img.src=e.target.result;
+  };r.readAsDataURL(file);
+}
+function handleFile(f){
+  if(!f||!f.type.startsWith('image/'))return;
+  toast('⏳ Comprimindo...');
+  compressImage(f,function(data){
+    photoData=data;
+    document.getElementById('uploadPrompt').style.display='none';
+    document.getElementById('uploadPreview').style.display='block';
+    document.getElementById('previewImg').src=data;
+    document.getElementById('photoInput').value='';
+    toast('✅ Foto carregada!');
+  });
+}
+function handleDrop(e){e.preventDefault();document.getElementById('uploadArea').classList.remove('drag');var f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))handleFile(f);}
+function removePhoto(e){e.preventDefault();e.stopPropagation();photoData=null;document.getElementById('uploadPrompt').style.display='block';document.getElementById('uploadPreview').style.display='none';document.getElementById('previewImg').src='';}
+
+// ── TABS ───────────────────────────────────────────────
+function showTab(t){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.tab').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('tab-'+t).classList.add('active');
+  ['placar','enviar','admin'].forEach(function(id,i){if(id===t)document.querySelectorAll('.tab')[i].classList.add('active');});
+  if(t==='placar')renderPlacar();
+  if(t==='enviar')renderEnviarTab();
+  if(t==='admin'){if(!adminUnlocked){document.getElementById('adminLogin').style.display='';document.getElementById('adminPanel').style.display='none';}else{renderTagList();renderTagSelect();renderColabs();}}
+}
+
+// ── PLACAR ─────────────────────────────────────────────
+function renderPlacar(){
+  var s=sorted();
+  var total=appData.submissions.reduce(function(a,x){return a+x.pts;},0);
+  document.getElementById('statsRow').innerHTML='<div class="stat-card"><div class="stat-val">'+appData.collaborators.length+'</div><div class="stat-lbl">Colaboradores</div></div><div class="stat-card"><div class="stat-val">'+appData.submissions.length+'</div><div class="stat-lbl">Evidências</div></div><div class="stat-card"><div class="stat-val">'+total+'</div><div class="stat-lbl">Pontos Totais</div></div>';
+  var emEl=document.getElementById('emptyPlacar');
+  if(!s.length){emEl.style.display='block';document.getElementById('podiumEl').innerHTML='';document.getElementById('rankList').innerHTML='';return;}
+  emEl.style.display='none';
+
+  // Team podium
+  var teamMap={};
+  appData.collaborators.forEach(function(c){
+    var tid=c.tag||'__none__';
+    if(!teamMap[tid])teamMap[tid]={tagId:tid,pts:0,members:0};
+    teamMap[tid].pts+=ptsOf(c.id);teamMap[tid].members++;
+  });
+  var teams=Object.values(teamMap).filter(function(t){return t.tagId!=='__none__';}).sort(function(a,b){return b.pts-a.pts;});
+  var teamItems=teams.slice(0,3).map(function(t){
+    var tag=appData.tags.find(function(x){return x.id===t.tagId;});
+    return{name:tag?tag.name:'?',pts:t.pts,color:tagColor(t.tagId),ini:(tag?tag.name:'?').slice(0,2).toUpperCase(),sub:t.members+' membro'+(t.members>1?'s':'')};
+  });
+
+  // Individual podium
+  var indItems=s.slice(0,3).map(function(c){return{name:c.name,pts:ptsOf(c.id),color:clrOf(c.id),ini:initials(c.name),sub:null};});
+
+  var teamPodiumHtml=teams.length>=2?'<div class="podium">'+buildPodium(teamItems)+'</div>':'<div style="text-align:center;color:#555;font-size:12px;padding:10px 0">Cadastre equipes para ver o pódio.</div>';
+  var indPodiumHtml=s.length>=2?'<div class="podium">'+buildPodium(indItems)+'</div>':'';
+
+  document.getElementById('podiumEl').innerHTML=
+    '<div style="margin-bottom:16px"><div class="section-divider"><span class="line"></span>🏷️ Pódio por Equipe<span class="line"></span></div>'+teamPodiumHtml+'</div>'+
+    '<div style="margin-bottom:20px"><div class="section-divider"><span class="line"></span>👤 Pódio Individual<span class="line"></span></div>'+indPodiumHtml+'</div>';
+
+  document.getElementById('rankList').innerHTML=s.map(function(c,i){
+    var pv=ptsOf(c.id),lv=getLevel(pv),next=nextLvPts(pv);
+    var pct=next?Math.min(100,Math.round(((pv-lv.min)/(next-lv.min))*100)):100;
+    var tag=appData.tags.find(function(t){return t.id===c.tag;});
+    var tagBadge=tag?'<span class="tag-pill" style="background:'+tagColor(tag.id)+'22;color:'+tagColor(tag.id)+';border:1px solid '+tagColor(tag.id)+'44">'+tag.name+'</span>':'';
+    var subs=appData.submissions.filter(function(s){return s.collabId===c.id;}).sort(function(a,b){return new Date(b.date)-new Date(a.date);});
+    var hist=subs.length?subs.map(function(s){
+      var cr=getCrit(s.crit);
+      var ptsCls=s.pts>=0?'pts-pos':'pts-neg';
+      var thumb=s.img?'<img class="hist-thumb" src="'+s.img+'" onclick="openLightbox(\''+s.img+'\')" alt="">':'';
+      return '<div class="hist-item"><div style="flex:1;min-width:0">'+
+        (cr?'<div><span class="hist-badge '+cr.pillar.cls+'">'+cr.pillar.icon+' '+cr.pillar.name.split('—')[0].trim()+'</span> <span style="font-size:11px;color:#aaa">'+cr.item.label+'</span></div>':'')+
+        '<div class="hist-desc">'+(s.desc||'—')+'</div>'+
+        '<div class="hist-date">'+fmtDate(s.date)+(s.img?' · 📷':'')+'</div>'+
+        '</div>'+thumb+'<div class="hist-pts '+ptsCls+'">'+(s.pts>=0?'+':'')+s.pts+'</div></div>';
+    }).join(''):'<div style="padding:6px;color:#555;font-size:12px">Nenhuma evidência ainda.</div>';
+    return '<div><div class="rank-card" onclick="toggleDetail(\'d'+c.id+'\')">'+
+      '<div class="rank-num">'+(i+1)+'</div>'+
+      '<div class="rank-avatar" style="background:'+clrOf(c.id)+'22;color:'+clrOf(c.id)+'">'+initials(c.name)+'</div>'+
+      '<div class="rank-info"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><div class="rank-name">'+c.name+'</div>'+tagBadge+'</div>'+
+      '<div style="margin-top:2px"><span class="level-badge '+lv.cls+'">'+lv.icon+' '+lv.name+'</span></div>'+
+      '<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%;background:'+clrOf(c.id)+'"></div></div></div>'+
+      '<div style="text-align:right"><div class="rank-pts-val">'+pv+'</div><div class="rank-pts-lbl">pontos</div></div>'+
+      '</div><div class="detail-panel" id="d'+c.id+'">'+hist+'</div></div>';
+  }).join('');
+}
+
+function buildPodium(items){
+  var order=[items[1],items[0],items[2]];
+  return order.map(function(it,i){
+    if(!it)return '<div></div>';
+    return '<div class="podium-item '+['p2','p1','p3'][i]+'">'+(i===1?'<div style="font-size:16px">👑</div>':'<div style="height:24px"></div>')+
+      '<div class="podium-avatar" style="background:'+it.color+'22;border-color:'+it.color+'">'+it.ini+'</div>'+
+      '<div class="podium-name">'+it.name+'</div>'+
+      (it.sub?'<div class="podium-sub">'+it.sub+'</div>':'')+
+      '<div class="podium-pts">'+it.pts+' pts</div>'+
+      '<div class="podium-base">'+['2','1','3'][i]+'</div></div>';
+  }).join('');
+}
+
+function toggleDetail(id){document.getElementById(id).classList.toggle('open');}
+function openLightbox(src){document.getElementById('lightboxImg').src=src;document.getElementById('lightbox').classList.add('open');}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
+
+// ── ENVIAR ─────────────────────────────────────────────
+function renderEnviarTab(){
+  var sel=document.getElementById('loginSelect');
+  sel.innerHTML='<option value="">Selecione...</option>'+appData.collaborators.map(function(c){return '<option value="'+c.id+'">'+c.name+'</option>';}).join('');
+  if(loggedCollabId)showCollabPanel();else showCollabLogin();
+}
+function showCollabLogin(){document.getElementById('collabLogin').style.display='';document.getElementById('collabPanel').style.display='none';}
+function showCollabPanel(){
+  document.getElementById('collabLogin').style.display='none';document.getElementById('collabPanel').style.display='';
+  var c=appData.collaborators.find(function(x){return x.id===loggedCollabId;});if(!c)return;
+  var pv=ptsOf(c.id),lv=getLevel(pv);
+  document.getElementById('userBanner').innerHTML='<div style="width:40px;height:40px;background:'+clrOf(c.id)+'22;color:'+clrOf(c.id)+';border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">'+initials(c.name)+'</div><div class="user-banner-info"><div style="font-weight:700;font-size:14px">'+c.name+'</div><div style="font-size:11px;color:#888;margin-top:2px"><span class="level-badge '+lv.cls+'">'+lv.icon+' '+lv.name+'</span> · '+pv+' pts</div></div><div style="color:#22c55e;font-size:18px">✅</div>';
+  populateCritSelect();
+}
+function populateCritSelect(){
+  var sel=document.getElementById('critSelect');if(!sel)return;
+  sel.innerHTML='<option value="">Selecione o critério...</option>'+
+    PILLARS.map(function(p){
+      return '<optgroup label="'+p.icon+' '+p.name+'">'+
+        p.items.map(function(i){return '<option value="'+i.key+'" data-pts="'+i.pts+'">'+i.label+' ('+(i.pts>0?'+':'')+i.pts+' pts)</option>';}).join('')+
+      '</optgroup>';
+    }).join('');
+}
+function onCritChange(sel){
+  var opt=sel.options[sel.selectedIndex];
+  if(!opt.value){selCritKey=null;selCritPts=0;document.getElementById('ptsPreview').style.display='none';return;}
+  selCritKey=opt.value;selCritPts=parseInt(opt.getAttribute('data-pts'))||0;
+  var prev=document.getElementById('ptsPreview');
+  prev.style.display='block';prev.style.color=selCritPts>=0?'#22c55e':'#ef4444';
+  prev.textContent=(selCritPts>=0?'+':'')+selCritPts+' pontos';
+}
+function collabLogin(){
+  var id=document.getElementById('loginSelect').value,pwd=document.getElementById('loginPwd').value;
+  var errEl=document.getElementById('loginError');
+  if(!id){toast('⚠️ Selecione seu nome!');return;}
+  var c=appData.collaborators.find(function(x){return x.id===id;});
+  if(!c||c.pwd!==pwd){errEl.style.display='block';return;}
+  errEl.style.display='none';loggedCollabId=id;document.getElementById('loginPwd').value='';
+  showCollabPanel();toast('👋 Bem-vindo, '+c.name+'!');
+}
+function collabLogout(){
+  loggedCollabId=null;selCritKey=null;selCritPts=0;photoData=null;
+  document.getElementById('critSelect').value='';document.getElementById('ptsPreview').style.display='none';
+  document.getElementById('evidDesc').value='';
+  document.getElementById('uploadPrompt').style.display='block';document.getElementById('uploadPreview').style.display='none';
+  showCollabLogin();
+}
+function submitEvidence(){
+  var desc=document.getElementById('evidDesc').value.trim();
+  if(!selCritKey){toast('⚠️ Selecione um critério!');return;}
+  if(!desc){toast('⚠️ Descreva a evidência!');return;}
+  var sub={id:Date.now(),collabId:loggedCollabId,crit:selCritKey,pts:selCritPts,desc:desc,date:new Date().toISOString()};
+  if(photoData)sub.img=photoData;
+  appData.submissions.push(sub);saveData();
+  var name=appData.collaborators.find(function(c){return c.id===loggedCollabId;});
+  toast('🎉 '+(selCritPts>=0?'+':'')+selCritPts+' pontos para '+(name?name.name:'')+'!');
+  document.getElementById('evidDesc').value='';document.getElementById('critSelect').value='';document.getElementById('ptsPreview').style.display='none';
+  selCritKey=null;selCritPts=0;photoData=null;
+  document.getElementById('uploadPrompt').style.display='block';document.getElementById('uploadPreview').style.display='none';
+  showCollabPanel();
+}
+
+// ── ADMIN ──────────────────────────────────────────────
+function doAdminLogin(){
+  var v=document.getElementById('adminPwdInput').value,errEl=document.getElementById('adminError');
+  if(v===appData.adminPwd){adminUnlocked=true;document.getElementById('adminLogin').style.display='none';document.getElementById('adminPanel').style.display='';document.getElementById('adminPwdInput').value='';errEl.style.display='none';renderTagList();renderTagSelect();renderColabs();}
+  else errEl.style.display='block';
+}
+function doAdminLogout(){adminUnlocked=false;document.getElementById('adminLogin').style.display='';document.getElementById('adminPanel').style.display='none';document.getElementById('adminPwdInput').value='';}
+function toggleChangePwd(){var b=document.getElementById('changePwdBox');b.style.display=b.style.display==='none'?'':'none';}
+function changeAdminPwd(){var v=document.getElementById('newAdminPwd').value.trim();if(!v){toast('⚠️ Digite uma senha!');return;}appData.adminPwd=v;saveData();document.getElementById('changePwdBox').style.display='none';document.getElementById('newAdminPwd').value='';toast('🔑 Senha alterada!');}
+function addTag(){
+  var v=document.getElementById('newTagInput').value.trim();if(!v){toast('⚠️ Digite o nome!');return;}
+  if(appData.tags.find(function(t){return t.name.toLowerCase()===v.toLowerCase();})){toast('⚠️ Tag já existe!');return;}
+  appData.tags.push({id:'t'+Date.now(),name:v});document.getElementById('newTagInput').value='';saveData();renderTagList();renderTagSelect();toast('🏷️ "'+v+'" criada!');
+}
+function removeTag(id){
+  var t=appData.tags.find(function(x){return x.id===id;});if(!confirm('Remover "'+t.name+'"?'))return;
+  appData.tags=appData.tags.filter(function(x){return x.id!==id;});
+  appData.collaborators.forEach(function(c){if(c.tag===id)c.tag='';});
+  saveData();renderTagList();renderTagSelect();renderColabs();toast('🗑️ Tag removida');
+}
+function renderTagList(){
+  var el=document.getElementById('tagList');if(!el)return;
+  el.innerHTML=appData.tags.length?appData.tags.map(function(t){
+    return '<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600;background:'+tagColor(t.id)+'22;color:'+tagColor(t.id)+';border:1px solid '+tagColor(t.id)+'55">'+t.name+'<span onclick="removeTag(\''+t.id+'\')" style="cursor:pointer;opacity:.6;font-size:13px">✕</span></span>';
+  }).join(''):'<span style="font-size:12px;color:#555">Nenhuma equipe ainda.</span>';
+}
+function renderTagSelect(){
+  var sel=document.getElementById('newCollabTag');if(!sel)return;
+  sel.innerHTML='<option value="">Sem equipe</option>'+appData.tags.map(function(t){return '<option value="'+t.id+'">'+t.name+'</option>';}).join('');
+}
+function addCollab(){
+  var name=document.getElementById('newName').value.trim(),pwd=document.getElementById('newPwd').value.trim(),tag=document.getElementById('newCollabTag').value;
+  if(!name){toast('⚠️ Digite um nome!');return;}if(!pwd){toast('⚠️ Defina uma senha!');return;}
+  if(appData.collaborators.find(function(c){return c.name.toLowerCase()===name.toLowerCase();})){toast('⚠️ Já existe!');return;}
+  appData.collaborators.push({id:'c'+Date.now(),name:name,pwd:pwd,tag:tag});
+  document.getElementById('newName').value='';document.getElementById('newPwd').value='';document.getElementById('newCollabTag').value='';
+  saveData();renderColabs();toast('✅ '+name+' adicionado!');
+}
+function renderColabs(){
+  var g=document.getElementById('collabGrid'),e=document.getElementById('emptyCollab'),s=sorted();
+  if(!s.length){g.innerHTML='';e.style.display='block';return;}e.style.display='none';
+  g.innerHTML=s.map(function(c){
+    var pv=ptsOf(c.id),lv=getLevel(pv),tag=appData.tags.find(function(t){return t.id===c.tag;});
+    var tagBadge=tag?'<span style="padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;background:'+tagColor(tag.id)+'22;color:'+tagColor(tag.id)+';border:1px solid '+tagColor(tag.id)+'44">'+tag.name+'</span>':'';
+    return '<div class="collab-card"><div style="width:40px;height:40px;background:'+clrOf(c.id)+'22;color:'+clrOf(c.id)+';border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0">'+initials(c.name)+'</div>'+
+      '<div class="collab-info"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600">'+c.name+' '+tagBadge+'</div>'+
+      '<div style="font-size:11px;color:#888;margin-top:2px"><span class="level-badge '+lv.cls+'">'+lv.icon+' '+lv.name+'</span> · '+pv+' pts</div>'+
+      '<div class="pwd-row"><input type="text" placeholder="Nova senha..." id="npwd_'+c.id+'"><button class="btn btn-secondary btn-sm" onclick="resetPwd(\''+c.id+'\')">Redefinir</button></div></div>'+
+      '<button class="btn btn-danger btn-sm" onclick="removeCollab(\''+c.id+'\')">✕</button></div>';
+  }).join('');
+}
+function resetPwd(id){var v=document.getElementById('npwd_'+id).value.trim();if(!v){toast('⚠️ Digite a senha!');return;}appData.collaborators.find(function(c){return c.id===id;}).pwd=v;saveData();renderColabs();toast('🔑 Senha redefinida!');}
+function removeCollab(id){
+  var c=appData.collaborators.find(function(x){return x.id===id;});if(!confirm('Remover "'+c.name+'"?'))return;
+  appData.collaborators=appData.collaborators.filter(function(x){return x.id!==id;});
+  appData.submissions=appData.submissions.filter(function(x){return x.collabId!==id;});
+  if(loggedCollabId===id)loggedCollabId=null;saveData();renderColabs();toast('🗑️ Removido');
+}
+
+// ── TOAST ──────────────────────────────────────────────
+var toastTimer;
+function toast(msg){var el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},2800);}
+
+// ── INIT ───────────────────────────────────────────────
+loadData(function(){renderPlacar();});
+</script>
+</body>
+</html>
